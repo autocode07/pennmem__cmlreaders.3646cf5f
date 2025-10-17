@@ -1,0 +1,52 @@
+{% set setup_data = load_setup_py_data() %}
+
+package:
+  name: cmlreaders
+  version: {{ setup_data['version'] }}
+
+source:
+  git_url: ../
+  git_rev: {{ 'v' + setup_data['version'] }}  # always use tagged version
+
+build:
+  # If this is a new build for the same version, increment the build
+  # number. If you do not include this key, it defaults to 0.
+  number: {{ environ.get("PKG_BUILDNUM", 0) }}
+
+  # Specify additional env vars pass through
+  # script_env:
+  #   - ENV_VAR_HERE
+
+# Common dependencies that need to be listed in both the build and run
+# subsections of the requirements section.
+{% set deps = [
+    "pandas=0.22",
+    "numpy",
+    "scipy",
+    "h5py",
+] %}
+
+requirements:
+  build:
+    # We default to Python 3.6 if no environment variable is set
+    - python {{ python }}
+    - setuptools
+    {% for dep in deps %}
+    - {{ dep }}
+    {% endfor %}
+  run:
+    - python {{ python }}
+    {% for dep in deps %}
+    - {{ dep }}
+    {% endfor %}
+
+test:
+  # Test that we can import the package
+  imports:
+    - cmlreaders
+
+about:
+  home: https://github.com/pennmem/cmlreaders
+  summary: {{ setup_data['description'] }}
+  # license: FIXME
+  # license_file: FIXME
